@@ -243,7 +243,7 @@ kbd{font:500 12px Roboto,system-ui,sans-serif;padding:1px 5px;border:1px solid v
 .err{margin:10px 0 0;color:var(--late);font-size:14px}
 .err[hidden]{display:none}
 .err.ok{color:var(--mute)}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Animations always play: Oli asked for them even when the device's reduce-motion setting is on. */
 </style>
 </head>
 <body>
@@ -324,7 +324,7 @@ const SRC={canvas:'Canvas',gradescope:'Gradescope',slack:'Slack',outlook:'Outloo
 const SYNC_KEYS=['canvas','gradescope','slack','outlook','gmail','calendar'];
 const AUTO={submitted:'Submitted',resolved:'Answered',gone:'Removed at source'};
 const LIM=6;
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RM=false; // always animate (Oli's preference), even if the OS asks for reduced motion
 // Data comes from the Apps Script API. The key arrives once in the link (#k=…), is kept on this device, and never sent anywhere else.
 const API='https://script.google.com/macros/s/AKfycbySOs_ylsZUrJ4__HxBWxdggCtzK8u3j6788p8ClTcqWZMiaNCUC-8e5a_bAaseGrhm/exec';
 const KEY=(()=>{let k='';try{const m=location.hash.match(/[#&]k=([A-Za-z0-9]{16,64})/);if(m){k=m[1];localStorage.setItem('todoKey',k)}else k=localStorage.getItem('todoKey')||''}catch(e){const m=location.hash.match(/[#&]k=([A-Za-z0-9]{16,64})/);k=m?m[1]:''}return k})();
