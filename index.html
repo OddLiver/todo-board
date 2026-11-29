@@ -10,7 +10,9 @@
 <title>Oli's To-Do Board</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* VOICE a plain, quiet task app: the screenshot's flat list language, nothing decorative
    IDEA a phone to-do list: square checkboxes, icon rows, grey pill chips, one round + button
@@ -346,7 +348,7 @@ async function gs(fn,...a){
     const r=await fetch(API,{method:'POST',credentials:'omit',redirect:'follow',cache:'no-store',signal:ac.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:KEY,fn,args:a})});
     if(!r.ok)throw new Error('server error '+r.status);
     const j=await r.json();
-    if(!j.ok){if(j.error==='Not allowed'){try{localStorage.removeItem('todoKey')}catch(e){}throw new Error('this link’s key isn’t valid any more. Open the board from your current link')}throw new Error(j.error||'server error')}
+    if(!j.ok){if(j.error==='Not allowed'){try{localStorage.removeItem('todoKey');localStorage.removeItem('todoCache')}catch(e){}throw new Error('this link’s key isn’t valid any more. Open the board from your current link')}throw new Error(j.error||'server error')}
     return j.result;
   }catch(e){if(e&&e.name==='AbortError')throw new Error('the server took too long');if(e instanceof TypeError)throw new Error('no connection');throw e}
   finally{clearTimeout(t)}
@@ -743,7 +745,7 @@ async function refresh(){
   try{
     const json=await gs('getData');
     if(inflight||gen!==writeGen){setTimeout(refresh,2500);return}
-    apply(json);const was=loadFailed;loaded=true;loadFailed=false;
+    apply(json);try{localStorage.setItem('todoCache',json)}catch(e){}const was=loadFailed;loaded=true;loadFailed=false;
     if(!unsaved.size&&(was||/load/.test($('#status').textContent)))setStatus('');
     render();renderSync();
     for(const [id,body] of unsaved)sendState(id,body);
@@ -757,6 +759,7 @@ async function refresh(){
 setInterval(()=>{if(nextT)tick()},1000);
 setInterval(()=>{if(document.visibilityState==='visible')refresh();else if(!busy)render();renderSync()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
+if(HAS_GS){try{const c=localStorage.getItem('todoCache');if(c){apply(c);loaded=true}}catch(e){}}
 render();renderSync();
 if(HAS_GS)refresh();else{loaded=true;setStatus('Open the board from your private link (the one ending in #k=…) to load your tasks.');render();renderSync()}
 }
