@@ -40,8 +40,7 @@ button,input,select{font:inherit;color:inherit}
 svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .wrap{max-width:1320px;margin:0 auto;padding:18px max(20px,env(safe-area-inset-right)) calc(120px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
 header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:4px 20px;padding-bottom:14px}
-h1{font-size:26px;line-height:1.2;font-weight:400;margin:0;letter-spacing:-.005em;display:flex;align-items:center;gap:10px}
-.logo{width:30px;height:30px;flex:none;border-radius:8px}
+h1{font-size:26px;line-height:1.2;font-weight:400;margin:0;letter-spacing:-.005em}
 .sum{margin:2px 0 0;font-size:14px;color:var(--mute)}
 .sum b{font-weight:500;color:var(--ink)}
 .sum b.hot{color:var(--cT)}
@@ -226,8 +225,6 @@ h1{font-size:24px}
 .today .sm{display:inline}
 header .sync{display:none}
 header{flex-wrap:nowrap;align-items:center}
-header .addi{display:grid}
-body.fab-top:not(.is-snack) .fab{transform:translateY(130px)}
 .fab.ext{width:52px;padding:0;border-radius:50%;justify-content:center}.fab.ext .lbl{display:none}
 .sum .syn{display:inline}
 .fab{width:52px;height:52px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom))}
@@ -243,7 +240,6 @@ body.fab-top:not(.is-snack) .fab{transform:translateY(130px)}
 .fl::-webkit-scrollbar{display:none}
 .snack{left:16px;right:16px;max-width:none}
 body.is-snack .fab{transform:translateY(-62px)}
-body.fab-top.is-snack .fab{transform:scale(0)}
 .scrim{-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 @media(pointer:coarse){.pill{height:44px;border-radius:22px}.search{height:44px;border-radius:22px}.det select{height:44px}.det a,.det .del,.tbtn,.more{min-height:44px}.hd{min-height:44px}}
@@ -275,11 +271,10 @@ kbd{font:500 12px Roboto,system-ui,sans-serif;padding:1px 5px;border:1px solid v
 <div class="wrap">
 <header>
   <div>
-    <h1><img class="logo" src="icon.svg" alt="" width="30" height="30"><span id="dayTitle">Today</span></h1>
+    <h1 id="dayTitle">Today</h1>
     <p class="sum" id="sum" aria-live="polite"></p>
   </div>
   <div class="sync" id="sync"></div>
-  <button class="addi" id="addi" type="button" aria-label="Add task"><svg class="i"><use href="#i-plus"/></svg></button>
 </header>
 <p id="status" role="status"></p>
 <section class="top" aria-label="Overview">
@@ -698,7 +693,6 @@ function openSheet(show){
   if(show){syncSheet();lastFocus=document.activeElement;setTimeout(()=>$('#aTitle').focus(),RM?0:120)}else if(lastFocus&&lastFocus.focus&&lastFocus!==document.body)lastFocus.focus({preventScroll:true});else $('#fab').focus({preventScroll:true});
 }
 $('#fab').addEventListener('click',()=>openSheet(true));
-$('#addi').addEventListener('click',()=>openSheet(true));
 try{new IntersectionObserver(([en])=>document.body.classList.toggle('fab-top',en.isIntersecting)).observe(document.querySelector('header'))}catch(_){}
 $('#sheetX').addEventListener('click',()=>openSheet(false));
 $('#scrim').addEventListener('click',()=>openSheet(false));
