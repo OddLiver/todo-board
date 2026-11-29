@@ -727,9 +727,12 @@ $('#sheet').addEventListener('submit',e=>{
   });
 });
 
+// Courses Oli isn't taking / doesn't want on the board this semester (Fall 2026). Lifted automatically on Jan 1, 2027.
+const HIDE_RE=/\bspanish\b|\bSPAN\s?\d{4}\b|study abroad 101|vhlcentral|\bsemana\b|\bdedicaci[oó]n\b|examen final/i;
+const hidden=t=>Date.now()<Date.parse('2027-01-01T00:00:00-06:00')&&t.source!=='manual'&&HIDE_RE.test([t.course,t.title].join(' '));
 function apply(json){
   const d=JSON.parse(json);
-  tasks=new Map((d.tasks||[]).filter(t=>t&&t.id).map(t=>[String(t.id),t]));
+  tasks=new Map((d.tasks||[]).filter(t=>t&&t.id&&!hidden(t)).map(t=>[String(t.id),t]));
   state=new Map(Object.entries(d.state||{}));
   for(const [id,body] of unsaved)state.set(id,JSON.parse(body));
   sync=d.sync||{};
