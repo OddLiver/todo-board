@@ -77,6 +77,14 @@ h1{font-size:26px;line-height:1.2;font-weight:400;margin:0;letter-spacing:-.005e
 .irow.hot,.irow.hot svg.i{color:var(--late)}
 .today .sm{display:none}
 .ring{width:20px;height:20px;flex:none;transform:rotate(-90deg)}
+.gym{text-decoration:none;color:var(--ink);border-radius:6px;grid-column:1/-1}
+.gym:hover #gymTxt{text-decoration:underline}
+.dots{display:inline-flex;gap:4px;flex:none;align-items:center}
+.dots i{width:8px;height:14px;border-radius:3px;background:var(--line);transition:background .3s}
+.dots i.on{background:var(--l)}
+.dots i.miss{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}
+.dots i.rest{height:6px;opacity:.7}
+.dots i.now{outline:1.5px solid var(--mute);outline-offset:1.5px}
 .ring circle{fill:none;stroke-width:3}
 .ring .bgc{stroke:var(--line)}
 .ring .fgc{stroke:var(--l);stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
@@ -221,6 +229,7 @@ h1{font-size:24px}
 @media(max-width:380px){.today{justify-content:space-between;gap:0 10px}.today .irow svg.i{display:none}.today .irow{gap:6px}}
 .today .sh{display:none}
 .today .irow{flex:none}
+.today{flex-wrap:wrap}.today .gym{flex-basis:100%;order:9}
 .today .lg{display:none}
 .today .sm{display:inline}
 header .sync{display:none}
@@ -291,6 +300,7 @@ kbd{font:500 12px Roboto,system-ui,sans-serif;padding:1px 5px;border:1px solid v
     <div class="irow" id="rOver"><svg class="i"><use href="#i-warn"/></svg><span id="sOver">– overdue</span></div>
     <div class="irow"><svg class="i"><use href="#i-clock"/></svg><span id="sSoon">– due in 48 h</span></div>
     <div class="irow"><svg class="i"><use href="#i-cal"/></svg><span id="sWeek">– due in 7 days</span></div>
+    <a class="irow gym" id="gym" href="https://claude.ai/artifact/XbxPr8jFUsYobr6euwXVhm" target="_blank" rel="noopener" hidden><span class="dots" id="gymDots" aria-hidden="true"></span><span id="gymTxt"></span></a>
   </div>
 </section>
 <div class="tools">
@@ -485,7 +495,21 @@ function doneToday(){
 }
 let lastKey='';
 function setStat(sel,n,label,key,sm){const el=$(sel);const ok=loaded&&!loadFailed;el.innerHTML=`<b class="${lastKey&&lastKey!==key&&!RM&&ok?'bump':''}">${ok?n:'–'}</b> <span class="lg">${label}</span><span class="sm">${sm}</span>`;el.title=`${ok?n:'–'} ${label}`}
+function renderGym(){
+  const el=$('#gym'),g=sync.gym;let d=null;try{d=g&&g.note?JSON.parse(g.note):null}catch(e){}
+  if(!d||!Array.isArray(d.done)){el.hidden=true;return}
+  const done=new Set(d.done),plan=new Set((d.plan||[]).map(Number)),now=new Date();let html='',n=0,planned=0;
+  for(let i=6;i>=0;i--){const day=new Date(now.getTime()-i*864e5),k=fK.format(day),wd=new Date(k+'T12:00:00Z').getUTCDay(),p=plan.has(wd),on=done.has(k);
+    if(on)n++;if(p)planned++;
+    const cls=on?'on':p?(i===0?'':'miss'):'rest';
+    html+=`<i class="${cls}${i===0?' now':''}" title="${fW.format(day)}${on?': trained':p?(i===0?': planned today':': missed'):': rest day'}"></i>`}
+  $('#gymDots').innerHTML=html;
+  $('#gymTxt').innerHTML=`<b>${n}</b>${planned?` of ${planned}`:''} <span class="lg">workouts this week</span><span class="sm">workouts this week</span>`;
+  el.title=`${n} workout${n===1?'':'s'} in the last 7 days${planned?`, ${planned} planned`:''}. Open Overload.`;
+  el.hidden=false;
+}
 function renderToday(open){
+  renderGym();
   const c=counts(open),done=doneToday();
   const recentOver=open.filter(t=>{const d=due(t);return d&&d<Date.now()&&Date.now()-d<72*36e5}).length;
   const denom=done+c.soon+recentOver,frac=denom?done/denom:0;
