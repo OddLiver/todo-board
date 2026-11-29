@@ -8,6 +8,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Oli's To-Do Board</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="To-Do">
+<meta name="application-name" content="To-Do">
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://script.google.com">
@@ -32,7 +40,8 @@ button,input,select{font:inherit;color:inherit}
 svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .wrap{max-width:1320px;margin:0 auto;padding:18px max(20px,env(safe-area-inset-right)) calc(120px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
 header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:4px 20px;padding-bottom:14px}
-h1{font-size:26px;line-height:1.2;font-weight:400;margin:0;letter-spacing:-.005em}
+h1{font-size:26px;line-height:1.2;font-weight:400;margin:0;letter-spacing:-.005em;display:flex;align-items:center;gap:10px}
+.logo{width:30px;height:30px;flex:none;border-radius:8px}
 .sum{margin:2px 0 0;font-size:14px;color:var(--mute)}
 .sum b{font-weight:500;color:var(--ink)}
 .sum b.hot{color:var(--cT)}
@@ -266,7 +275,7 @@ kbd{font:500 12px Roboto,system-ui,sans-serif;padding:1px 5px;border:1px solid v
 <div class="wrap">
 <header>
   <div>
-    <h1 id="dayTitle">Today</h1>
+    <h1><img class="logo" src="icon.svg" alt="" width="30" height="30"><span id="dayTitle">Today</span></h1>
     <p class="sum" id="sum" aria-live="polite"></p>
   </div>
   <div class="sync" id="sync"></div>
