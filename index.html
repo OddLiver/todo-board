@@ -77,14 +77,17 @@ h1{font-size:26px;line-height:1.2;font-weight:400;margin:0;letter-spacing:-.005e
 .irow.hot,.irow.hot svg.i{color:var(--late)}
 .today .sm{display:none}
 .ring{width:20px;height:20px;flex:none;transform:rotate(-90deg)}
-.gym{text-decoration:none;color:var(--ink);border-radius:6px;grid-column:1/-1}
+.gym{position:relative;text-decoration:none;color:var(--ink);border-radius:6px;grid-column:1/-1}
+.gym::before{content:"";position:absolute;inset:-2px 0}
 .gym:hover #gymTxt{text-decoration:underline}
-.dots{display:inline-flex;gap:4px;flex:none;align-items:center}
-.dots i{width:8px;height:14px;border-radius:3px;background:var(--line);transition:background .3s}
+.gym:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dots{display:inline-flex;gap:5px;flex:none;align-items:center;margin-left:2px;height:14px}
+.dots i{position:relative;width:8px;height:14px;border-radius:3px;background:var(--chip)}
 .dots i.on{background:var(--l)}
-.dots i.miss{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}
-.dots i.rest{height:6px;opacity:.7}
-.dots i.now{outline:1.5px solid var(--mute);outline-offset:1.5px}
+.dots i.miss{background:color-mix(in srgb,var(--box) 45%,transparent)}
+.dots i.pend{background:var(--chip);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--box) 60%,transparent)}
+.dots i.rest{height:6px;background:color-mix(in srgb,var(--mute) 40%,transparent)}
+.dots i.now::after{content:"";position:absolute;left:2.5px;top:calc(100% + 3px);width:3px;height:3px;border-radius:50%;background:var(--mute)}
 .ring circle{fill:none;stroke-width:3}
 .ring .bgc{stroke:var(--line)}
 .ring .fgc{stroke:var(--l);stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
@@ -275,6 +278,7 @@ kbd{font:500 12px Roboto,system-ui,sans-serif;padding:1px 5px;border:1px solid v
   <symbol id="i-sync" viewBox="0 0 24 24"><path d="M19.5 8A8 8 0 0 0 5 7.5M4.5 4v3.5H8M4.5 16a8 8 0 0 0 14.5.5M19.5 20v-3.5H16"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-gym" viewBox="0 0 24 24"><path d="M7 6v12M17 6v12M3 9v6M21 9v6M7 12h10"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 </svg>
 <div class="wrap">
@@ -300,7 +304,7 @@ kbd{font:500 12px Roboto,system-ui,sans-serif;padding:1px 5px;border:1px solid v
     <div class="irow" id="rOver"><svg class="i"><use href="#i-warn"/></svg><span id="sOver">– overdue</span></div>
     <div class="irow"><svg class="i"><use href="#i-clock"/></svg><span id="sSoon">– due in 48 h</span></div>
     <div class="irow"><svg class="i"><use href="#i-cal"/></svg><span id="sWeek">– due in 7 days</span></div>
-    <a class="irow gym" id="gym" href="https://claude.ai/artifact/XbxPr8jFUsYobr6euwXVhm" target="_blank" rel="noopener" hidden><span class="dots" id="gymDots" aria-hidden="true"></span><span id="gymTxt"></span></a>
+    <a class="irow gym" id="gym" href="https://claude.ai/artifact/XbxPr8jFUsYobr6euwXVhm" target="_blank" rel="noopener" hidden><svg class="i"><use href="#i-gym"/></svg><span id="gymTxt"></span><span class="dots" id="gymDots" aria-hidden="true"></span></a>
   </div>
 </section>
 <div class="tools">
@@ -501,11 +505,13 @@ function renderGym(){
   const done=new Set(d.done),plan=new Set((d.plan||[]).map(Number)),now=new Date();let html='',n=0,planned=0;
   for(let i=6;i>=0;i--){const day=new Date(now.getTime()-i*864e5),k=fK.format(day),wd=new Date(k+'T12:00:00Z').getUTCDay(),p=plan.has(wd),on=done.has(k);
     if(on)n++;if(p)planned++;
-    const cls=on?'on':p?(i===0?'':'miss'):'rest';
+    const cls=on?'on':p?(i===0?'pend':'miss'):'rest';
     html+=`<i class="${cls}${i===0?' now':''}" title="${fW.format(day)}${on?': trained':p?(i===0?': planned today':': missed'):': rest day'}"></i>`}
   $('#gymDots').innerHTML=html;
-  $('#gymTxt').innerHTML=`<b>${n}</b>${planned?` of ${planned}`:''} <span class="lg">workouts this week</span><span class="sm">workouts this week</span>`;
-  el.title=`${n} workout${n===1?'':'s'} in the last 7 days${planned?`, ${planned} planned`:''}. Open Overload.`;
+  const txt=planned&&n<=planned?`<b>${n}</b> of ${planned} workouts`:`<b>${n}</b> workout${n===1?'':'s'} this past week`;
+  $('#gymTxt').innerHTML=txt;
+  const lab=`${n} ${planned&&n<=planned?`of ${planned} planned workouts`:`workout${n===1?'':'s'}`} in the last 7 days. Opens Overload in a new tab.`;
+  el.setAttribute('aria-label',lab);el.title=lab;
   el.hidden=false;
 }
 function renderToday(open){
